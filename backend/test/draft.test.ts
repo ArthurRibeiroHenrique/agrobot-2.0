@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { compareCase, summarize } from '../eval/compare';
 import { ExtractedActivity, Extraction } from '../src/schemas/activity.schema';
 import {
+  normalizeCrop,
   buildDraft,
   buildDrafts,
   matchField,
@@ -316,5 +317,15 @@ describe('avaliação', () => {
     expect(summary.correct).toBe(1);
     expect(summary.total).toBe(3);
     expect(summary.accuracy).toBeCloseTo(1 / 3);
+  });
+});
+
+describe('normalizeCrop', () => {
+  it('usa o nome curto da criação ou cultura', () => {
+    expect(normalizeCrop('Gado de corte')).toBe('gado');
+    expect(normalizeCrop('bovinos')).toBe('gado');
+    expect(normalizeCrop('erva mate')).toBe('erva-mate');
+    expect(normalizeCrop('Milho')).toBe('milho');
+    expect(normalizeCrop('/null')).toBeNull();
   });
 });

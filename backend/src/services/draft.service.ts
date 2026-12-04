@@ -176,6 +176,28 @@ export function recordingDate(recordedAt: unknown, now = new Date()): Date {
   return Number.isNaN(date.getTime()) || date > now ? now : date;
 }
 
+// Nomes longos da mesma criação ou cultura: o diário e o resumo agrupam pelo nome curto.
+const CROP_ALIASES: Record<string, string> = {
+  'gado de corte': 'gado',
+  'gado de leite': 'gado',
+  'gado leiteiro': 'gado',
+  bovino: 'gado',
+  bovinos: 'gado',
+  boi: 'gado',
+  bois: 'gado',
+  erva: 'erva-mate',
+  'erva mate': 'erva-mate',
+  erval: 'erva-mate'
+};
+
+export function normalizeCrop(crop: string | null | undefined): string | null {
+  const cleaned = cleanText(crop)?.toLowerCase() ?? null;
+
+  if (!cleaned) return null;
+
+  return CROP_ALIASES[normalizeText(cleaned)] ?? cleaned;
+}
+
 export function emptyDraft(transcript: string, today: string): ActivityDraft {
   return {
     activity_type: 'outro',
@@ -251,7 +273,7 @@ export function buildDraft(
       ? activity.occurred_at
       : context.today;
 
-  const crop = cleanText(activity.crop)?.toLowerCase() ?? null;
+  const crop = normalizeCrop(activity.crop);
   const details = limparDetalhes(activity.details, context.chains ?? []);
   // No plantio e na colheita o produto é a própria cultura ("plantei milho").
   const sameAsCrop = activity.activity_type === 'plantio' || activity.activity_type === 'colheita';

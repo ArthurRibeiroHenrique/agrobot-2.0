@@ -6,8 +6,8 @@
       "atividades": "transplante das mudas, desponte, aplicação de antibrotante, colheita de folhas, carga da estufa, cura, classificação, enfardamento, entrega para a integradora",
       "campos": [
         { "chave": "estufa", "descricao": "número ou nome da estufa (ex.: \"estufa 2\" dá \"2\")" },
-        { "chave": "folhas_ou_arrobas", "descricao": "quantidade de folhas, varas ou arrobas colhidas, curadas ou entregues", "unidade": "arroba, vara ou folha, como dito" },
-        { "chave": "classe", "descricao": "classe ou tipo do fumo na classificação (ex.: \"BO1\", \"terceira\")" }
+        { "chave": "folhas_ou_arrobas", "descricao": "só o número de folhas, varas ou arrobas colhidas, curadas ou entregues, sem a unidade (a unidade vai em unit)" },
+        { "chave": "classe", "descricao": "classe dada na classificação do fumo (ex.: \"BO1\", \"X2L\", \"terceira\"). A posição da folha na planta (baixeiro, meeiro, ponteiro) não é classe: não preencha com ela" }
       ]
     },
     "milho": {
@@ -41,7 +41,7 @@
       "atividades": "poda, colheita da erva (tarefa), entrega na ervateira, plantio de mudas no erval",
       "campos": [
         { "chave": "arrobas", "descricao": "arrobas de erva colhidas ou entregues", "unidade": "arroba" },
-        { "chave": "tarefa", "descricao": "tarefa, quadra ou parte do erval onde foi o serviço" }
+        { "chave": "tarefa", "descricao": "tarefa, quadra ou parte do erval onde foi o serviço; número com algarismos (\"tarefa três\" dá \"3\")" }
       ]
     },
     "gado_corte": {
@@ -50,7 +50,7 @@
       "campos": [
         { "chave": "cabecas", "descricao": "número de animais envolvidos (cabeças)" },
         { "chave": "peso_kg", "descricao": "peso dito em quilos ou em arrobas convertido pelo produtor", "unidade": "kg ou arroba, como dito" },
-        { "chave": "categoria_animal", "descricao": "categoria dos animais (terneiro, novilha, garrote, vaca, boi)" }
+        { "chave": "categoria_animal", "descricao": "categoria dos animais, sempre no singular (terneiro, novilha, garrote, vaca, boi): \"os garrotes\" dá \"garrote\"" }
       ]
     }
   }
