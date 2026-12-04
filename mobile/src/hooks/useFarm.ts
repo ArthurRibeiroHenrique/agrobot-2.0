@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiGet, apiPost } from '../services/api';
+import { apiGet, apiPatch, apiPost } from '../services/api';
 import type { Farm, Field } from '../types';
 
 const CHAVE_PROPRIEDADES = ['farms'];
@@ -26,6 +26,16 @@ export function useCreateFarm() {
   return useMutation({
     mutationFn: (input: { name: string; city?: string; state?: string }) =>
       apiPost<Farm>('/farms', input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE_PROPRIEDADES })
+  });
+}
+
+// Cadeias produtivas da propriedade (perfil do produtor).
+export function useUpdateFarmChains(farmId: string | undefined) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (chains: string[]) => apiPatch<Farm>(`/farms/${farmId}`, { chains }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAVE_PROPRIEDADES })
   });
 }

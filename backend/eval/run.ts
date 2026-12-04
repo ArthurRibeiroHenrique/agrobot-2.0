@@ -4,7 +4,8 @@ import path from 'path';
 import { buildDrafts } from '../src/services/draft.service';
 import { extractActivityFromTranscript } from '../src/services/extraction.service';
 import { transcribeBuffer } from '../src/services/transcription.service';
-import { compareCase, EvalValues, FieldResult, summarize } from './compare';
+import { Cadeia } from '../src/rules/cadeias';
+import { compareCase, detailsAsText, EvalValues, FieldResult, summarize } from './compare';
 
 // Meta da hipótese 2 (docs/08-hipoteses-de-validacao.md).
 const TARGET_ACCURACY = 0.85;
@@ -16,6 +17,8 @@ type EvalCase = {
   audio?: string;
   today: string;
   fields?: string[];
+  // Cadeias marcadas na propriedade (escolhem glossário e modelos de extração).
+  chains?: Cadeia[];
   // Um objeto quando a fala gera um registro; uma lista, na ordem falada, quando gera vários.
   expected: EvalValues | EvalValues[];
 };
@@ -37,19 +40,22 @@ async function main() {
       ? await transcribeBuffer(
           fs.readFileSync(path.resolve(path.dirname(casesPath), evalCase.audio)),
           path.basename(evalCase.audio),
-          fields.map((field) => field.name)
+          fields.map((field) => field.name),
+          evalCase.chains ?? []
         )
       : evalCase.transcript ?? '';
 
     const extraction = await extractActivityFromTranscript(transcript, {
       today: evalCase.today,
-      fields
+      fields,
+      chains: evalCase.chains ?? []
     });
 
     const drafts = buildDrafts(extraction, {
       transcript,
       fields,
-      today: evalCase.today
+      today: evalCase.today,
+      chains: evalCase.chains ?? []
     });
 
     const expectedList = Array.isArray(evalCase.expected)
@@ -57,11 +63,16 @@ async function main() {
       : [evalCase.expected];
 
     const results = expectedList.flatMap((expected, index) =>
-      compareCase(expected, {
-        ...((drafts[index] ?? {}) as EvalValues),
-        intent: extraction.intent,
-        activity_count: drafts.length
-      })
+      compareCase(
+        // details vem como objeto no JSON do caso; a comparação é pelo texto.
+        'details' in expected ? { ...expected, details: detailsAsText(expected.details) } : expected,
+        {
+          ...((drafts[index] ?? {}) as EvalValues),
+          details: detailsAsText(drafts[index]?.details),
+          intent: extraction.intent,
+          activity_count: drafts.length
+        }
+      )
     );
     const errors = results.filter((result) => !result.correct);
 

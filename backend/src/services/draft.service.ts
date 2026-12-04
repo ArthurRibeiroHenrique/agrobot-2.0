@@ -5,6 +5,7 @@ import {
   Extraction,
   isValidDateString
 } from '../schemas/activity.schema';
+import { Cadeia, limparDetalhes } from '../rules/cadeias';
 import { custoPeloPreco } from '../rules/custo';
 import { FieldRef } from './farm.service';
 
@@ -199,6 +200,8 @@ export type DraftContext = {
   today: string;
   confidence: number;
   preselectedFieldId?: string | null;
+  // Cadeias do produtor: decidem quais campos extras (details) são aceitos.
+  chains?: Cadeia[];
 };
 
 // Pergunta, ou fala sem atividade: o rascunho fica em branco caso o produtor queira anotar.
@@ -213,7 +216,8 @@ const BLANK_ACTIVITY: ExtractedActivity = {
   currency: null,
   unit_price: null,
   price_unit: null,
-  crop: null
+  crop: null,
+  details: []
 };
 
 export function buildDraft(
@@ -248,6 +252,7 @@ export function buildDraft(
       : context.today;
 
   const crop = cleanText(activity.crop)?.toLowerCase() ?? null;
+  const details = limparDetalhes(activity.details, context.chains ?? []);
   // No plantio e na colheita o produto é a própria cultura ("plantei milho").
   const sameAsCrop = activity.activity_type === 'plantio' || activity.activity_type === 'colheita';
 
@@ -264,6 +269,7 @@ export function buildDraft(
     currency: cost ? activity.currency || 'BRL' : null,
     // Cultura dita na fala; sem ela, a do talhão cadastrado.
     crop: crop ?? field?.crop ?? null,
+    details: Object.keys(details).length > 0 ? details : null,
     confidence: Math.min(1, Math.max(0, context.confidence)),
     raw_transcript: context.transcript
   };

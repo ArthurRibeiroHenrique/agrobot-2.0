@@ -4,10 +4,61 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { BotaoGrande } from '../../components/ui/BotaoGrande';
 import { Campo } from '../../components/ui/Campo';
+import { OpcoesMultiplas } from '../../components/ui/OpcoesMultiplas';
 import { Erro, Paragrafo, Tela, Titulo } from '../../components/ui/Tela';
-import { useCreateFarm, useFarms } from '../../hooks/useFarm';
+import { useCreateFarm, useFarms, useUpdateFarmChains } from '../../hooks/useFarm';
+import { CADEIAS } from '../../lib/cadeias';
 import { cores } from '../../lib/constants';
 import { mensagemDeErro } from '../../services/api';
+import type { Farm } from '../../types';
+
+// O que o produtor trabalha: ajuda o AgroBot a entender as palavras e os dados de cada cadeia.
+function CadeiasDaPropriedade({ propriedade }: { propriedade: Farm }) {
+  const salvarCadeias = useUpdateFarmChains(propriedade.id);
+  const salvas = propriedade.chains ?? [];
+  const [escolhidas, setEscolhidas] = useState<string[]>(salvas);
+  const [erro, setErro] = useState<string | null>(null);
+  const [salvou, setSalvou] = useState(false);
+
+  const mudou =
+    escolhidas.length !== salvas.length || escolhidas.some((cadeia) => !salvas.includes(cadeia));
+
+  async function salvar() {
+    setErro(null);
+    setSalvou(false);
+
+    try {
+      await salvarCadeias.mutateAsync(escolhidas);
+      setSalvou(true);
+    } catch (falha) {
+      setErro(mensagemDeErro(falha));
+    }
+  }
+
+  return (
+    <View style={styles.cadeias}>
+      <OpcoesMultiplas
+        rotulo="O que você produz? (pode marcar mais de um)"
+        opcoes={CADEIAS}
+        valores={escolhidas}
+        onChange={(valores) => {
+          setEscolhidas(valores);
+          setSalvou(false);
+        }}
+      />
+      <Paragrafo>Assim o AgroBot entende melhor as palavras e os dados de cada produção.</Paragrafo>
+      <Erro>{erro}</Erro>
+      {salvou && !mudou ? <Text style={styles.salvo}>Salvo.</Text> : null}
+      <BotaoGrande
+        texto="Salvar o que produzo"
+        variante="secundario"
+        onPress={salvar}
+        carregando={salvarCadeias.isPending}
+        desabilitado={!mudou}
+      />
+    </View>
+  );
+}
 
 export default function FarmSetupScreen() {
   const router = useRouter();
@@ -57,6 +108,8 @@ export default function FarmSetupScreen() {
           <Text style={styles.nome}>{propriedade.name}</Text>
           {local ? <Text style={styles.local}>{local}</Text> : null}
         </View>
+
+        <CadeiasDaPropriedade key={propriedade.id} propriedade={propriedade} />
 
         <BotaoGrande
           texto="Ver e cadastrar talhões"
@@ -112,6 +165,15 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: cores.texto
+  },
+  cadeias: {
+    marginBottom: 24
+  },
+  salvo: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: cores.primariaEscura,
+    marginBottom: 8
   },
   local: {
     fontSize: 17,

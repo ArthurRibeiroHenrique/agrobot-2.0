@@ -83,6 +83,7 @@ export type AlteracaoDeAtividade = Pick<
   | 'cost'
   | 'crop'
   | 'withholding_days'
+  | 'details'
 >;
 
 export function useUpdateActivity(id: string | undefined) {

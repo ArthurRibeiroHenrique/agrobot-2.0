@@ -3,12 +3,13 @@ import { z } from 'zod';
 
 import { asyncHandler } from '../utils/async-handler';
 import { getUserId } from '../middlewares/auth';
-import { createFarmSchema, createFieldSchema } from '../schemas/farm.schema';
+import { createFarmSchema, createFieldSchema, updateFarmSchema } from '../schemas/farm.schema';
 import {
   createFarm,
   createField,
   listFarms,
-  listFields
+  listFields,
+  updateFarm
 } from '../services/farm.service';
 
 const listFieldsQuerySchema = z.object({
@@ -30,6 +31,16 @@ farmsRouter.post(
     const input = createFarmSchema.parse(req.body ?? {});
 
     res.status(201).json(await createFarm(getUserId(req), input));
+  })
+);
+
+farmsRouter.patch(
+  '/farms/:id',
+  asyncHandler(async (req, res) => {
+    const farmId = z.string().uuid('Propriedade inválida').parse(req.params.id);
+    const input = updateFarmSchema.parse(req.body ?? {});
+
+    res.json(await updateFarm(getUserId(req), farmId, input));
   })
 );
 

@@ -2,46 +2,30 @@ import path from 'path';
 import { toFile } from 'openai';
 
 import { aiModels, transcriptionClient } from '../lib/openai';
+import { Cadeia, montarPromptDeTranscricao } from '../rules/cadeias';
 import { downloadAudio } from './storage.service';
 
-// Palavras que o modelo de voz costuma errar sem contexto (ex.: "ureia" virando "durei").
-const AGRO_TERMS = [
-  'talhão',
-  'ureia',
-  'glifosato',
-  'calcário',
-  'NPK',
-  'gesso agrícola',
-  'herbicida',
-  'fungicida',
-  'inseticida',
-  'calda',
-  'saca',
-  'hectare',
-  'plantio',
-  'colheita',
-  'adubação',
-  'pulverização'
-];
-
-// Texto de contexto enviado ao modelo de voz junto com o áudio.
-export function buildTranscriptionPrompt(fieldNames: string[] = []): string {
-  const fields =
-    fieldNames.length > 0 ? ` Talhões da propriedade: ${fieldNames.join(', ')}.` : '';
-
-  return `Produtor rural brasileiro anotando ou perguntando sobre a lavoura. Termos comuns: ${AGRO_TERMS.join(', ')}.${fields}`;
+// Texto de contexto enviado ao modelo de voz junto com o áudio: termos do glossário regional
+// (src/config/glossario-regional.json), primeiro os das cadeias do produtor, e os talhões dele.
+// Sem contexto o modelo erra palavras da roça (ex.: "ureia" virando "durei").
+export function buildTranscriptionPrompt(
+  fieldNames: string[] = [],
+  chains: Cadeia[] = []
+): string {
+  return montarPromptDeTranscricao(chains, fieldNames);
 }
 
 export async function transcribeBuffer(
   buffer: Buffer,
   filename: string,
-  fieldNames: string[] = []
+  fieldNames: string[] = [],
+  chains: Cadeia[] = []
 ): Promise<string> {
   const transcription = await transcriptionClient.audio.transcriptions.create({
     file: await toFile(buffer, filename),
     model: aiModels.transcription,
     language: 'pt',
-    prompt: buildTranscriptionPrompt(fieldNames)
+    prompt: buildTranscriptionPrompt(fieldNames, chains)
   });
 
   return transcription.text ?? '';
@@ -49,9 +33,10 @@ export async function transcribeBuffer(
 
 export async function transcribeAudio(
   storagePath: string,
-  fieldNames: string[] = []
+  fieldNames: string[] = [],
+  chains: Cadeia[] = []
 ): Promise<string> {
   const buffer = await downloadAudio(storagePath);
 
-  return transcribeBuffer(buffer, path.basename(storagePath), fieldNames);
+  return transcribeBuffer(buffer, path.basename(storagePath), fieldNames, chains);
 }

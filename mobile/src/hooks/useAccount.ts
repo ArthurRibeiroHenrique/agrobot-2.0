@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiDelete } from '../services/api';
-import { limparAvisosDeCarencia } from '../services/avisosDeCarencia';
 import { limparFilaDoUsuario } from '../services/filaOffline';
+import { limparLembretes } from '../services/lembretes';
 import { supabase } from '../services/supabase';
+import { useLembretesStore } from '../store/lembretesStore';
 import { useAuthStore } from '../store/authStore';
 
 // Exclusão definitiva da conta. Depois que o backend apaga o usuário, a sessão do
@@ -18,7 +19,8 @@ export function useDeleteAccount() {
       await apiDelete('/account');
       // Gravações guardadas no aparelho também são dados da conta.
       if (userId) await limparFilaDoUsuario(userId);
-      await limparAvisosDeCarencia();
+      await limparLembretes();
+      useLembretesStore.getState().limpar();
       queryClient.clear();
       await supabase.auth.signOut({ scope: 'local' });
     }

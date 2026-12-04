@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../lib/supabase';
-import { CreateFarmInput, CreateFieldInput } from '../schemas/farm.schema';
+import { Cadeia, cadeiasValidas } from '../rules/cadeias';
+import { CreateFarmInput, CreateFieldInput, UpdateFarmInput } from '../schemas/farm.schema';
 import { HttpError } from '../utils/http-error';
 import { accessibleUserIds } from './sharing.service';
 
@@ -9,13 +10,15 @@ export type FieldRef = {
   crop: string | null;
 };
 
+const FARM_COLUMNS = 'id, name, city, state, chains, created_at';
+
 // Inclui as propriedades de quem compartilhou o diário com o usuário.
 export async function listFarms(userId: string) {
   const owners = await accessibleUserIds(userId);
 
   const { data, error } = await supabaseAdmin
     .from('farms')
-    .select('id, name, city, state, created_at')
+    .select(FARM_COLUMNS)
     .in('user_id', owners)
     .order('created_at', { ascending: true });
 
@@ -33,12 +36,45 @@ export async function createFarm(userId: string, input: CreateFarmInput) {
       city: input.city,
       state: input.state
     })
-    .select('id, name, city, state, created_at')
+    .select(FARM_COLUMNS)
     .single();
 
   if (error) throw error;
 
   return data;
+}
+
+// Só o dono muda o perfil da propriedade.
+export async function updateFarm(userId: string, farmId: string, input: UpdateFarmInput) {
+  const { data, error } = await supabaseAdmin
+    .from('farms')
+    .update({ chains: input.chains, updated_at: new Date().toISOString() })
+    .eq('id', farmId)
+    .eq('user_id', userId)
+    .select(FARM_COLUMNS)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) {
+    throw new HttpError(404, 'Propriedade não encontrada');
+  }
+
+  return data;
+}
+
+// Cadeias de todas as propriedades que o usuário usa (as dele e as compartilhadas com ele).
+export async function listChains(userId: string): Promise<Cadeia[]> {
+  const owners = await accessibleUserIds(userId);
+
+  const { data, error } = await supabaseAdmin
+    .from('farms')
+    .select('chains')
+    .in('user_id', owners);
+
+  if (error) throw error;
+
+  return cadeiasValidas((data ?? []).flatMap((farm) => farm.chains ?? []));
 }
 
 export async function listFields(userId: string, farmId?: string) {

@@ -52,6 +52,15 @@ const dateOrNull = z
   .refine(isValidDateString, 'Data deve estar no formato AAAA-MM-DD')
   .nullable();
 
+// Campos extras por cadeia já limpos: chave curta e valor número ou texto curto.
+export const activityDetailsSchema = z
+  .record(
+    z.string().regex(/^[a-z][a-z0-9_]{0,39}$/, 'Campo extra inválido'),
+    z.union([z.number(), z.string().trim().max(100)])
+  )
+  .refine((value) => Object.keys(value).length <= 12, 'Campos extras demais')
+  .nullable();
+
 // Formato pedido ao LLM. A saída estruturada exige todos os campos presentes,
 // por isso o que não foi dito vem como null em vez de ausente.
 export const extractedActivitySchema = z.object({
@@ -67,7 +76,10 @@ export const extractedActivitySchema = z.object({
   unit_price: z.number().nullable(),
   price_unit: z.string().nullable(),
   // Cultura ou criação a que o serviço se refere (milho, soja, feijão, gado).
-  crop: z.string().nullable()
+  crop: z.string().nullable(),
+  // Campos extras dos modelos das cadeias do produtor (ex.: litros_ordenhados). Lista de pares
+  // porque a saída estruturada não aceita objeto com chaves livres. Vazia quando não há.
+  details: z.array(z.object({ key: z.string(), value: z.string() }))
 });
 
 export type ExtractedActivity = z.infer<typeof extractedActivitySchema>;
@@ -98,6 +110,7 @@ export const activityDraftSchema = z
     currency: z.string().nullable().optional(),
     crop: z.string().trim().max(100).nullable().optional(),
     withholding_days: withholdingDaysOrNull.optional(),
+    details: activityDetailsSchema.optional(),
     confidence: z.coerce.number().min(0).max(1).optional(),
     missing_fields: z.array(z.string()).optional(),
     raw_transcript: z.string().optional()
@@ -123,7 +136,8 @@ export const activityUpdateSchema = z.object({
   occurred_at: dateOrNull.optional(),
   cost: numericOrNull.optional(),
   crop: textOrNull.optional(),
-  withholding_days: withholdingDaysOrNull.optional()
+  withholding_days: withholdingDaysOrNull.optional(),
+  details: activityDetailsSchema.optional()
 });
 
 export type ActivityUpdate = z.infer<typeof activityUpdateSchema>;

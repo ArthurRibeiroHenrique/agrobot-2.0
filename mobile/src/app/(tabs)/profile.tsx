@@ -69,6 +69,14 @@ export default function ProfileScreen() {
       <View style={styles.espaco} />
 
       <BotaoGrande
+        texto="Configurações"
+        variante="secundario"
+        onPress={() => router.push('/settings')}
+      />
+
+      <View style={styles.espaco} />
+
+      <BotaoGrande
         texto="Compartilhar meu diário"
         variante="secundario"
         onPress={() => router.push('/share')}

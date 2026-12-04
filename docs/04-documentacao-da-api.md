@@ -23,6 +23,7 @@ Por isso a API não tem rotas `/auth`.
 | --- | --- |
 | GET /health | Verificação do serviço |
 | GET, POST /farms | Propriedades |
+| PATCH /farms/:id | Cadeias produtivas da propriedade (`{ "chains": ["leite", "milho"] }`), só o dono |
 | GET, POST /fields | Talhões |
 | GET, POST /plantings | Cultura plantada em cada talhão |
 | POST /voice-jobs | Envia áudio e cria a tarefa (resposta 202) |

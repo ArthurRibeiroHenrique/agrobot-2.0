@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useSugestaoDeCarencia } from '../../hooks/useCarencia';
+import { detalhesParaTexto, rotuloDoDetalhe } from '../../lib/cadeias';
 import { cores, TIPOS_DE_ATIVIDADE } from '../../lib/constants';
 import { formatarData, formatarNumero } from '../../lib/format';
 import type { ActivityDraft, Field } from '../../types';
@@ -25,6 +26,8 @@ export type Formulario = {
   cultura: string;
   // Dias de carência da bula, como texto do campo.
   carencia: string;
+  // Campos extras da cadeia (ex.: litros ordenhados), como texto de cada campo.
+  detalhes: Record<string, string>;
 };
 
 export function paraFormulario(draft: Partial<ActivityDraft>, chave: number): Formulario {
@@ -43,7 +46,8 @@ export function paraFormulario(draft: Partial<ActivityDraft>, chave: number): Fo
     carencia:
       draft.withholding_days === null || draft.withholding_days === undefined
         ? ''
-        : String(draft.withholding_days)
+        : String(draft.withholding_days),
+    detalhes: detalhesParaTexto(draft.details)
   };
 }
 
@@ -178,6 +182,15 @@ export function CamposDoRegistro({ form, talhoes, onChange }: CamposProps) {
           ) : null}
         </View>
       ) : null}
+
+      {Object.keys(form.detalhes).map((chave) => (
+        <Campo
+          key={chave}
+          rotulo={rotuloDoDetalhe(chave)}
+          value={form.detalhes[chave]}
+          onChangeText={(valor) => onChange({ detalhes: { ...form.detalhes, [chave]: valor } })}
+        />
+      ))}
 
       <Campo
         rotulo="Custo em reais (se houver)"

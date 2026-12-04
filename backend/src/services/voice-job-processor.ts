@@ -3,7 +3,7 @@ import { askFromVoice, VoiceAnswer } from './assistant.service';
 import { transcribeAudio } from './transcription.service';
 import { extractActivityFromTranscript } from './extraction.service';
 import { buildDrafts, emptyDraft, recordingDate, todayInTimezone } from './draft.service';
-import { listFields } from './farm.service';
+import { listChains, listFields } from './farm.service';
 import { findVoiceJobById, updateVoiceJob } from './voice-job.service';
 import { removeAudio } from './storage.service';
 import { env } from '../config/env';
@@ -43,10 +43,13 @@ export async function processVoiceJob(
 
     // Os nomes dos talhões ajudam a transcrição e depois a interpretação.
     const fields = job.user_id ? await listFields(job.user_id) : [];
+    // As cadeias da propriedade escolhem os termos do glossário e os modelos de extração.
+    const chains = job.user_id ? await listChains(job.user_id) : [];
     const transcript = (
       await transcribeAudio(
         job.audio_path,
-        fields.map((field) => field.name)
+        fields.map((field) => field.name),
+        chains
       )
     ).trim();
 
@@ -73,13 +76,15 @@ export async function processVoiceJob(
     } else {
       const extraction = await extractActivityFromTranscript(transcript, {
         today,
-        fields
+        fields,
+        chains
       });
 
       drafts = buildDrafts(extraction, {
         transcript,
         fields,
         today,
+        chains,
         preselectedFieldId:
           typeof metadata.field_id === 'string' ? metadata.field_id : null
       });

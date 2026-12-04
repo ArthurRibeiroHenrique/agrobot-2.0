@@ -1,0 +1,79 @@
+[
+  {
+    "id": "fumo-estufa",
+    "transcript": "Hoje carreguei a estufa dois com a colheita de folhas do baixeiro.",
+    "today": "2026-12-04",
+    "chains": ["fumo"],
+    "expected": { "intent": "registro", "activity_type": "colheita", "crop": "fumo", "details": { "estufa": 2 } }
+  },
+  {
+    "id": "fumo-entrega-integradora",
+    "transcript": "Entreguei quarenta arrobas de fumo pra integradora ontem.",
+    "today": "2026-12-04",
+    "chains": ["fumo"],
+    "expected": { "intent": "registro", "occurred_at": "2026-12-03", "crop": "fumo", "details": { "folhas_ou_arrobas": 40 } }
+  },
+  {
+    "id": "milho-ureia-cobertura",
+    "transcript": "Passei ureia de cobertura no milho, dez sacos.",
+    "today": "2026-12-04",
+    "chains": ["milho", "soja"],
+    "expected": { "intent": "registro", "activity_type": "adubacao", "product": "ureia", "quantity": 10, "unit": "sc", "crop": "milho" }
+  },
+  {
+    "id": "soja-dessecacao",
+    "transcript": "Fiz a dessecação pra soja com vinte litros de glifosato no talhão um.",
+    "today": "2026-12-04",
+    "fields": ["Talhão 1", "Talhão 2"],
+    "chains": ["milho", "soja"],
+    "expected": { "intent": "registro", "activity_type": "aplicacao", "product": "glifosato", "quantity": 20, "unit": "L", "field_name": "Talhão 1" }
+  },
+  {
+    "id": "leite-ordenha",
+    "transcript": "Hoje tirei trezentos e vinte litros de leite de catorze vacas.",
+    "today": "2026-12-04",
+    "chains": ["leite"],
+    "expected": { "intent": "registro", "details": { "litros_ordenhados": 320, "vacas_em_lactacao": 14 } }
+  },
+  {
+    "id": "leite-racao-custo",
+    "transcript": "Comprei dez sacos de ração pras vacas, gastei novecentos reais.",
+    "today": "2026-12-04",
+    "chains": ["leite"],
+    "expected": { "intent": "registro", "activity_type": "custo", "product": "ração", "quantity": 10, "unit": "sc", "cost": 900 }
+  },
+  {
+    "id": "erva-colheita-tarefa",
+    "transcript": "Colhi a erva da tarefa três, deu duzentas arrobas.",
+    "today": "2026-12-04",
+    "chains": ["erva_mate"],
+    "expected": { "intent": "registro", "activity_type": "colheita", "details": { "arrobas": 200, "tarefa": 3 } }
+  },
+  {
+    "id": "erva-poda",
+    "transcript": "Fiz a poda do erval de baixo anteontem.",
+    "today": "2026-12-04",
+    "chains": ["erva_mate"],
+    "expected": { "intent": "registro", "activity_type": "manejo", "occurred_at": "2026-12-02" }
+  },
+  {
+    "id": "gado-vacina-aftosa",
+    "transcript": "Vacinei trinta cabeças contra aftosa hoje.",
+    "today": "2026-12-04",
+    "chains": ["gado_corte"],
+    "expected": { "intent": "registro", "activity_type": "manejo", "crop": "gado", "details": { "cabecas": 30 } }
+  },
+  {
+    "id": "gado-pesagem-garrotes",
+    "transcript": "Pesei os garrotes, deram trezentos e vinte quilos de média.",
+    "today": "2026-12-04",
+    "chains": ["gado_corte"],
+    "expected": { "intent": "registro", "details": { "categoria_animal": "garrote", "peso_kg": 320 } }
+  },
+  {
+    "id": "sem-cadeia-nao-tem-detalhes",
+    "transcript": "Hoje tirei trezentos litros de leite.",
+    "today": "2026-12-04",
+    "expected": { "intent": "registro", "details": null }
+  }
+]

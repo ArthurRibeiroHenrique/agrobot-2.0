@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 
-import { limparAvisosDeCarencia } from '../services/avisosDeCarencia';
+import { limparLembretes } from '../services/lembretes';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
+import { useLembretesStore } from '../store/lembretesStore';
 
 // Chamado uma vez no layout raiz: mantém a sessão do store igual à do Supabase.
 export function useAuthListener() {
@@ -64,8 +65,9 @@ export async function confirmarCodigo(contato: string, codigo: string) {
 }
 
 export async function sair() {
-  // Os avisos de colheita são da lavoura de quem saiu.
-  await limparAvisosDeCarencia();
+  // Os lembretes são da roça de quem saiu.
+  await limparLembretes();
+  useLembretesStore.getState().limpar();
   await supabase.auth.signOut();
 }
 
