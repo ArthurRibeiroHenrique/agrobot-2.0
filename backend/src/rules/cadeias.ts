@@ -139,11 +139,27 @@ export type Detalhes = Record<string, string | number>;
 
 const MAXIMO_DE_DETALHES = 12;
 
-// "1.200" e "1,5" viram número; o resto fica como texto curto.
+// Números de uma palavra que a IA às vezes devolve por extenso ("tarefa três").
+const NUMEROS_POR_EXTENSO: Record<string, number> = {
+  zero: 0, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7,
+  oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14,
+  quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30,
+  quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100
+};
+
+function semAcento(texto: string): string {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+// "1.200" e "1,5" viram número, "três" vira 3; o resto fica como texto curto.
 function valorDoDetalhe(valor: string): string | number | null {
   const texto = valor.trim();
 
   if (!texto || /^(null|nenhum|nao informado|não informado)$/i.test(texto)) return null;
+
+  const porExtenso = NUMEROS_POR_EXTENSO[semAcento(texto)];
+
+  if (porExtenso !== undefined) return porExtenso;
 
   const numero = texto.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
 

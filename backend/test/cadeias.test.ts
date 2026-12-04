@@ -328,6 +328,12 @@ describe('campos extras', () => {
     expect(limparDetalhes([{ key: 'peso_kg', value: '320,5' }], ['gado_corte'])).toEqual({ peso_kg: 320.5 });
   });
 
+  it('número por extenso de uma palavra vira algarismo', () => {
+    expect(limparDetalhes([{ key: 'tarefa', value: 'três' }], ['erva_mate'])).toEqual({ tarefa: 3 });
+    expect(limparDetalhes([{ key: 'tarefa', value: 'Vinte' }], ['erva_mate'])).toEqual({ tarefa: 20 });
+    expect(limparDetalhes([{ key: 'tarefa', value: 'do meio' }], ['erva_mate'])).toEqual({ tarefa: 'do meio' });
+  });
+
   it('sem cadeias não há campos extras', () => {
     expect(camposPermitidos([]).size).toBe(0);
     expect(limparDetalhes([{ key: 'litros_ordenhados', value: '320' }], [])).toEqual({});
