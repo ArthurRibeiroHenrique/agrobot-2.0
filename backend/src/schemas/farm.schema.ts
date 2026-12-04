@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { CADEIAS } from '../rules/cadeias';
+
 const optionalText = z
   .string()
   .trim()
@@ -21,5 +23,14 @@ export const createFieldSchema = z.object({
   area_ha: z.coerce.number().positive().nullable().optional()
 });
 
+// Perfil da propriedade: as cadeias produtivas que o produtor trabalha (múltipla escolha).
+export const updateFarmSchema = z.object({
+  chains: z
+    .array(z.enum(CADEIAS, { message: 'Cadeia produtiva desconhecida' }))
+    .max(CADEIAS.length)
+    .transform((chains) => CADEIAS.filter((chain) => chains.includes(chain)))
+});
+
+export type UpdateFarmInput = z.infer<typeof updateFarmSchema>;
 export type CreateFarmInput = z.infer<typeof createFarmSchema>;
 export type CreateFieldInput = z.infer<typeof createFieldSchema>;

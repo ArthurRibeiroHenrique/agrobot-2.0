@@ -17,6 +17,7 @@ import {
 import { useFields } from '../../hooks/useFarm';
 import { cores } from '../../lib/constants';
 import { lerData, lerDiasDeCarencia, lerNumero } from '../../lib/format';
+import { lerDetalhes } from '../../lib/cadeias';
 import { mensagemDeErro } from '../../services/api';
 
 // Detalhes de um registro do diário: o produtor corrige os campos ou apaga o registro.
@@ -69,7 +70,8 @@ export default function EditActivityScreen() {
         occurred_at: data,
         cost: lerNumero(form.custo),
         crop: form.cultura.trim().toLowerCase() || null,
-        withholding_days: carencia
+        withholding_days: carencia,
+        details: lerDetalhes(form.detalhes)
       });
 
       router.back();

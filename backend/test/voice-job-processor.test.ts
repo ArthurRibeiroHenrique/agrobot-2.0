@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   transcribeAudio: vi.fn(),
   extractActivityFromTranscript: vi.fn(),
   listFields: vi.fn(),
+  listChains: vi.fn(),
   askFromVoice: vi.fn(),
   removeAudio: vi.fn()
 }));
@@ -29,7 +30,8 @@ vi.mock('../src/services/extraction.service', () => ({
 }));
 
 vi.mock('../src/services/farm.service', () => ({
-  listFields: mocks.listFields
+  listFields: mocks.listFields,
+  listChains: mocks.listChains
 }));
 
 vi.mock('../src/services/assistant.service', () => ({
@@ -61,7 +63,8 @@ const APLICACAO: ExtractedActivity = {
   currency: null,
   unit_price: null,
   price_unit: null,
-  crop: null
+  crop: null,
+  details: []
 };
 
 function extraction(overrides: Partial<Extraction> = {}): Extraction {
@@ -92,6 +95,7 @@ beforeEach(() => {
   mocks.updateVoiceJob.mockResolvedValue(null);
   mocks.transcribeAudio.mockResolvedValue('fala do produtor');
   mocks.listFields.mockResolvedValue([{ id: 'f2', name: 'Talhão 2', crop: 'milho' }]);
+  mocks.listChains.mockResolvedValue(['leite']);
   mocks.askFromVoice.mockResolvedValue(ANSWER);
   mocks.removeAudio.mockResolvedValue(undefined);
 });
@@ -218,12 +222,42 @@ describe('processVoiceJob por intenção', () => {
     expect(finalUpdate()).toMatchObject({ status: 'needs_confirmation', intent: 'incerto' });
   });
 
-  it('passa os nomes dos talhões para a transcrição', async () => {
+  it('passa os nomes dos talhões e as cadeias para a transcrição', async () => {
     mocks.extractActivityFromTranscript.mockResolvedValue(extraction());
 
     await processVoiceJob(JOB_ID, { isLastAttempt: false });
 
-    expect(mocks.transcribeAudio).toHaveBeenCalledWith(`${USER_ID}/a.m4a`, ['Talhão 2']);
+    expect(mocks.transcribeAudio).toHaveBeenCalledWith(
+      `${USER_ID}/a.m4a`,
+      ['Talhão 2'],
+      ['leite']
+    );
+  });
+
+  it('passa as cadeias para a extração e guarda só os campos extras delas', async () => {
+    mocks.extractActivityFromTranscript.mockResolvedValue(
+      extraction({
+        activities: [
+          {
+            ...APLICACAO,
+            activity_type: 'manejo',
+            details: [
+              { key: 'litros_ordenhados', value: '320' },
+              // Campo do fumo: o produtor não marcou essa cadeia.
+              { key: 'estufa', value: '2' }
+            ]
+          }
+        ]
+      })
+    );
+
+    await processVoiceJob(JOB_ID, { isLastAttempt: false });
+
+    expect(mocks.extractActivityFromTranscript).toHaveBeenCalledWith(
+      'fala do produtor',
+      expect.objectContaining({ chains: ['leite'] })
+    );
+    expect(finalUpdate().draft.details).toEqual({ litros_ordenhados: 320 });
   });
 
   it('pergunta sem a versão reescrita usa a transcrição', async () => {

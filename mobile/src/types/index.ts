@@ -14,6 +14,8 @@ export type Activity = {
   withholding_days: number | null;
   // Cultura ou criação a que o registro se refere (milho, soja, gado).
   crop: string | null;
+  // Campos extras do modelo da cadeia (ex.: { litros_ordenhados: 320 }).
+  details?: Record<string, string | number> | null;
   raw_transcript: string | null;
   created_at: string;
 };
@@ -30,6 +32,7 @@ export type ActivityDraft = {
   currency: string | null;
   withholding_days?: number | null;
   crop?: string | null;
+  details?: Record<string, string | number> | null;
   confidence?: number;
   missing_fields?: string[];
   raw_transcript?: string;
@@ -74,6 +77,8 @@ export type Farm = {
   name: string;
   city: string | null;
   state: string | null;
+  // Cadeias produtivas marcadas no perfil (fumo, milho, soja, leite, erva_mate, gado_corte).
+  chains?: string[];
 };
 
 export type Field = {

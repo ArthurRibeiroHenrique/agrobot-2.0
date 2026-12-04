@@ -177,6 +177,9 @@ export async function confirmVoiceJob(
         cost: draft.cost,
         currency: draft.currency,
         crop: draft.crop ?? null,
+        // Campos extras da cadeia (ex.: litros_ordenhados); vazio vira null.
+        details:
+          draft.details && Object.keys(draft.details).length > 0 ? draft.details : null,
         // Carência só faz sentido em aplicação de defensivo.
         withholding_days:
           draft.activity_type === 'aplicacao' ? (draft.withholding_days ?? null) : null,
@@ -280,6 +283,11 @@ export async function updateActivity(
   // Custo informado sem moeda: o diário é em reais.
   if ('cost' in input) {
     patch.currency = input.cost !== null ? current.currency || 'BRL' : null;
+  }
+
+  // Campos extras apagados todos: guarda null, como no registro sem cadeia.
+  if (input.details && Object.keys(input.details).length === 0) {
+    patch.details = null;
   }
 
   // Mudou para outro tipo de atividade: a carência deixa de valer.

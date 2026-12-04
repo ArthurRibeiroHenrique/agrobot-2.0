@@ -32,6 +32,7 @@ function activity(overrides: Partial<ExtractedActivity> = {}): ExtractedActivity
     unit_price: null,
     price_unit: null,
     crop: null,
+    details: [],
     ...overrides
   };
 }

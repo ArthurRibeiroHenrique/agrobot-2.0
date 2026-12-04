@@ -14,6 +14,7 @@ import { useFields } from '../../hooks/useFarm';
 import { useAskVoiceJob, useConfirmVoiceJob, useVoiceJob } from '../../hooks/useVoiceJob';
 import { cores } from '../../lib/constants';
 import { lerData, lerDiasDeCarencia, lerNumero } from '../../lib/format';
+import { lerDetalhes } from '../../lib/cadeias';
 import { mensagemDeErro } from '../../services/api';
 import { useOfflineStore } from '../../store/offlineStore';
 import type { ActivityDraft, VoiceJob } from '../../types';
@@ -132,7 +133,8 @@ export default function ConfirmDraftScreen() {
           occurred_at: datas[indice],
           cost: lerNumero(form.custo),
           crop: form.cultura.trim().toLowerCase() || null,
-          withholding_days: carencias[indice] ?? null
+          withholding_days: carencias[indice] ?? null,
+          details: lerDetalhes(form.detalhes)
         }))
       );
 

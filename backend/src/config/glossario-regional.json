@@ -1,0 +1,99 @@
+{
+  "_aviso": "Glossário regional (Planalto Norte de SC). Termos A VALIDAR COM PRODUTORES no piloto: acrescente, corrija ou tire palavras à vontade, sem mexer no código. 'geral' vale para todos; 'cadeias' usa as mesmas chaves do perfil da propriedade. Os primeiros termos de cada lista têm prioridade quando o espaço do prompt acaba.",
+  "geral": [
+    "talhão",
+    "saco",
+    "saca",
+    "arroba",
+    "litro",
+    "quarta",
+    "alqueire",
+    "hectare",
+    "calcário",
+    "NPK",
+    "gesso agrícola",
+    "herbicida",
+    "fungicida",
+    "inseticida",
+    "calda",
+    "glifosato",
+    "ureia",
+    "plantio",
+    "colheita",
+    "adubação",
+    "pulverização"
+  ],
+  "cadeias": {
+    "fumo": [
+      "estufa",
+      "classificação",
+      "desponte",
+      "colheita de folhas",
+      "cura",
+      "enfardamento",
+      "orientador",
+      "integradora",
+      "mudas",
+      "transplante",
+      "antibrotante"
+    ],
+    "milho": [
+      "plantio direto",
+      "dessecação",
+      "adubação de cobertura",
+      "ureia",
+      "pulverização",
+      "colheitadeira",
+      "silagem",
+      "semente",
+      "plantadeira"
+    ],
+    "soja": [
+      "plantio direto",
+      "dessecação",
+      "adubação de cobertura",
+      "pulverização",
+      "colheitadeira",
+      "ferrugem",
+      "percevejo",
+      "inoculante",
+      "semente",
+      "plantadeira"
+    ],
+    "leite": [
+      "ordenha",
+      "resfriador",
+      "tanque",
+      "CCS",
+      "CBT",
+      "ração",
+      "silagem",
+      "pré-secado",
+      "laticínio",
+      "mastite"
+    ],
+    "erva_mate": [
+      "poda",
+      "tarefa",
+      "arroba",
+      "erval",
+      "barbaquá",
+      "ervateira",
+      "muda de erva"
+    ],
+    "gado_corte": [
+      "brinco",
+      "GTA",
+      "brucelose",
+      "aftosa",
+      "vermífugo",
+      "desmama",
+      "novilha",
+      "terneiro",
+      "garrote",
+      "bezerro",
+      "pastagem",
+      "sal mineral"
+    ]
+  }
+}

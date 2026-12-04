@@ -1,0 +1,57 @@
+{
+  "_aviso": "Modelos por cadeia produtiva: atividades típicas e campos extras que a IA tenta tirar da fala. A VALIDAR COM PRODUTORES no piloto. Pode editar nomes, descrições e campos sem mexer no código. 'chave' é o nome guardado no registro (sem acento, sem espaço); 'unidade' é opcional. Só entram no prompt as cadeias marcadas no perfil da propriedade.",
+  "cadeias": {
+    "fumo": {
+      "nome": "Fumo",
+      "atividades": "transplante das mudas, desponte, aplicação de antibrotante, colheita de folhas, carga da estufa, cura, classificação, enfardamento, entrega para a integradora",
+      "campos": [
+        { "chave": "estufa", "descricao": "número ou nome da estufa (ex.: \"estufa 2\" dá \"2\")" },
+        { "chave": "folhas_ou_arrobas", "descricao": "quantidade de folhas, varas ou arrobas colhidas, curadas ou entregues", "unidade": "arroba, vara ou folha, como dito" },
+        { "chave": "classe", "descricao": "classe ou tipo do fumo na classificação (ex.: \"BO1\", \"terceira\")" }
+      ]
+    },
+    "milho": {
+      "nome": "Milho",
+      "atividades": "dessecação, plantio direto, adubação de base e de cobertura com ureia, pulverização, colheita, silagem",
+      "campos": [
+        { "chave": "sacas_por_hectare", "descricao": "produtividade dita em sacas por hectare ou por alqueire", "unidade": "sc/ha ou sc/alqueire, como dito" },
+        { "chave": "area_plantada", "descricao": "área plantada ou colhida, quando dita (ex.: \"3 alqueires\")", "unidade": "ha, alqueire ou quarta, como dito" }
+      ]
+    },
+    "soja": {
+      "nome": "Soja",
+      "atividades": "dessecação, plantio direto com inoculante, pulverização contra ferrugem e percevejo, colheita",
+      "campos": [
+        { "chave": "sacas_por_hectare", "descricao": "produtividade dita em sacas por hectare ou por alqueire", "unidade": "sc/ha ou sc/alqueire, como dito" },
+        { "chave": "area_plantada", "descricao": "área plantada ou colhida, quando dita", "unidade": "ha, alqueire ou quarta, como dito" }
+      ]
+    },
+    "leite": {
+      "nome": "Leite",
+      "atividades": "ordenha, entrega ao laticínio, trato com ração, silagem ou pré-secado, limpeza do resfriador",
+      "campos": [
+        { "chave": "litros_ordenhados", "descricao": "litros de leite tirados na ordenha ou entregues", "unidade": "L" },
+        { "chave": "vacas_em_lactacao", "descricao": "quantas vacas foram ordenhadas" },
+        { "chave": "ccs", "descricao": "CCS (contagem de células somáticas) informada pelo laticínio" },
+        { "chave": "cbt", "descricao": "CBT (contagem bacteriana total) informada pelo laticínio" }
+      ]
+    },
+    "erva_mate": {
+      "nome": "Erva-mate",
+      "atividades": "poda, colheita da erva (tarefa), entrega na ervateira, plantio de mudas no erval",
+      "campos": [
+        { "chave": "arrobas", "descricao": "arrobas de erva colhidas ou entregues", "unidade": "arroba" },
+        { "chave": "tarefa", "descricao": "tarefa, quadra ou parte do erval onde foi o serviço" }
+      ]
+    },
+    "gado_corte": {
+      "nome": "Gado de corte",
+      "atividades": "vacinação, vermifugação, desmama, pesagem, compra e venda de animais, trato com sal mineral, manejo de pastagem",
+      "campos": [
+        { "chave": "cabecas", "descricao": "número de animais envolvidos (cabeças)" },
+        { "chave": "peso_kg", "descricao": "peso dito em quilos ou em arrobas convertido pelo produtor", "unidade": "kg ou arroba, como dito" },
+        { "chave": "categoria_animal", "descricao": "categoria dos animais (terneiro, novilha, garrote, vaca, boi)" }
+      ]
+    }
+  }
+}

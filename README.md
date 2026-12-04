@@ -42,6 +42,9 @@ Para o login funcionar, o Supabase precisa enviar o código: por e-mail, o model
 
 Avaliação da IA: `npm run eval` na pasta backend (ver `backend/eval/README.md`).
 
+Glossário regional, cadeias produtivas e lembretes (como editar sem mexer no código):
+[docs/15-glossario-cadeias-e-lembretes.md](docs/15-glossario-cadeias-e-lembretes.md).
+
 Publicar o backend no Azure: [docs/13-publicar-backend-no-azure.md](docs/13-publicar-backend-no-azure.md).
 
 Gerar o APK para instalar no Android: [docs/12-gerar-apk.md](docs/12-gerar-apk.md).

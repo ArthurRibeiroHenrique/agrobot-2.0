@@ -4,6 +4,7 @@ import { normalizeText, normalizeUnit } from '../src/services/draft.service';
 // intent: se a fala era registro, pergunta, os dois ou incerta.
 // activity_count: quantos registros a fala gerou (ex.: um por talhão citado).
 // cost: custo em reais, inclusive o calculado pelo preço por unidade. crop: cultura do registro.
+// details: campos extras do modelo da cadeia, comparados como texto "chave=valor" em ordem.
 export const EVAL_FIELDS = [
   'intent',
   'activity_count',
@@ -14,7 +15,8 @@ export const EVAL_FIELDS = [
   'field_name',
   'occurred_at',
   'cost',
-  'crop'
+  'crop',
+  'details'
 ] as const;
 
 export type EvalField = (typeof EVAL_FIELDS)[number];
@@ -54,6 +56,17 @@ function sameValue(
   }
 
   return normalizeText(String(expected)) === normalizeText(String(actual));
+}
+
+// {"litros_ordenhados": 320, "vacas_em_lactacao": 14} vira "litros_ordenhados=320;vacas_em_lactacao=14".
+export function detailsAsText(details: unknown): string | null {
+  if (!details || typeof details !== 'object') return null;
+
+  const entries = Object.entries(details as Record<string, unknown>).sort(([a], [b]) =>
+    a.localeCompare(b)
+  );
+
+  return entries.length > 0 ? entries.map(([key, value]) => `${key}=${value}`).join(';') : null;
 }
 
 // Só os campos presentes em `expected` são avaliados.
