@@ -67,3 +67,27 @@ guardada só no celular) e um botão para testar a voz. Se o celular não tiver 
 Brasil, o app avisa como instalar e continua funcionando.
 
 Testes das funções puras do app: `npm test` na pasta `mobile`.
+
+## Lembretes no celular
+
+Os lembretes são **notificações locais**: agendadas no próprio celular, chegam sem internet e não
+usam o servidor nem a IA. As datas são calculadas por regra fixa em `mobile/src/lib/lembretes.ts`
+(funções puras, testadas em `mobile/test/lembretes.test.ts`, inclusive na virada de mês e de ano).
+
+- **Carência dos defensivos:** o dia em que a colheita libera vem da regra que já existe no backend
+  (`backend/src/rules/carencia.ts`: data da aplicação + dias da bula). Não existe uma segunda regra.
+- **Hora:** 7h por padrão; o produtor muda em **Perfil > Configurações** (5h, 6h, 7h, 8h, 9h, 12h ou 18h).
+- **Reagendamento:** ao abrir o app e sempre que um registro é criado, editado ou apagado, todos os
+  avisos são refeitos a partir da lista atual. A última lista fica guardada no celular, para a tela
+  e os avisos funcionarem sem internet.
+- **Tela "Próximos lembretes"** (aba Alertas ou Configurações): o que vence nos próximos 30 dias. O
+  app explica para que servem os avisos antes de o celular pedir a permissão; se a pessoa negar, a
+  lista continua funcionando.
+
+### Rebanho (pendente)
+
+As funções de **próxima dose** e **fim da carência dos animais** (aplicação + dias da bula, informados
+pelo produtor) já estão prontas e testadas, à espera da ficha do animal (item 5 da Sprint 1, no
+backlog até a validação com o P.O.). O arquivo `regras-sanitarias` com sugestões de calendário
+(marcadas "a validar com veterinário/Cidasc") será criado junto com a ficha, porque só faz sentido
+com os animais cadastrados. A IA nunca sugere dose, produto nem carência.

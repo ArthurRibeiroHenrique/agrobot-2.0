@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAvisosDeCarencia } from '../../hooks/useAvisosDeCarencia';
+import { useLembretes } from '../../hooks/useLembretes';
 import { useSincronizacaoAutomatica } from '../../hooks/useSyncQueue';
 import { cores } from '../../lib/constants';
 
@@ -28,7 +28,7 @@ export default function TabsLayout() {
   // As abas ficam montadas em toda a área logada: daqui a fila offline é enviada sozinha.
   useSincronizacaoAutomatica();
   // Daqui também saem os avisos de carência no celular e o número na aba Alertas.
-  const alertasPendentes = useAvisosDeCarencia();
+  const alertasPendentes = useLembretes();
 
   // Os botões do Android (voltar, início) ficam por cima da parte de baixo da tela. A barra cresce
   // a altura deles, que muda de celular para celular, para as abas nunca ficarem escondidas.

@@ -15,11 +15,13 @@ import { BotaoGrande } from '../../components/ui/BotaoGrande';
 import { useAlertas } from '../../hooks/useCarencia';
 import { cores } from '../../lib/constants';
 import { mensagemDeErro } from '../../services/api';
+import { lembretesDaCarencia } from '../../lib/lembretes';
 import {
-  agendarAvisosDeCarencia,
+  agendarLembretes,
   avisosPermitidos,
   pedirPermissaoDeAvisos
-} from '../../services/avisosDeCarencia';
+} from '../../services/lembretes';
+import { usePreferenciasStore } from '../../store/preferenciasStore';
 import type { AlertaDeCarencia } from '../../types';
 
 function Secao({
@@ -50,6 +52,7 @@ export default function AlertsScreen() {
   const alertas = useAlertas();
   const [avisosLigados, setAvisosLigados] = useState<boolean | null>(null);
   const [avisoNegado, setAvisoNegado] = useState(false);
+  const hora = usePreferenciasStore((state) => state.horaDosLembretes);
 
   // Confere a permissão sempre que a tela aparece (a pessoa pode ter mudado nas configurações).
   useFocusEffect(
@@ -75,7 +78,9 @@ export default function AlertsScreen() {
     setAvisosLigados(permitido);
     setAvisoNegado(!permitido);
 
-    if (permitido && alertas.data) await agendarAvisosDeCarencia(alertas.data);
+    if (permitido && alertas.data) {
+      await agendarLembretes(lembretesDaCarencia(alertas.data), hora);
+    }
   }
 
   if (alertas.isLoading) {
@@ -115,7 +120,7 @@ export default function AlertsScreen() {
         <View style={styles.convite}>
           <Text style={styles.conviteTitulo}>Quer um aviso no dia de colher?</Text>
           <Text style={styles.conviteTexto}>
-            O celular avisa às 7h do dia em que a carência terminar, mesmo sem internet.
+            O celular avisa às {hora}h do dia em que a carência terminar, mesmo sem internet.
           </Text>
           {avisoNegado ? (
             <>
@@ -134,6 +139,13 @@ export default function AlertsScreen() {
           )}
         </View>
       ) : null}
+
+      <BotaoGrande
+        texto="Ver próximos lembretes"
+        variante="secundario"
+        onPress={() => router.push('/lembretes')}
+      />
+      <View style={styles.espaco} />
 
       <Secao titulo="Ainda não pode colher" alertas={emCarencia} abrir={abrir} />
       <Secao titulo="Falta a carência" alertas={semCarencia} abrir={abrir} />
@@ -182,6 +194,9 @@ const styles = StyleSheet.create({
   },
   secao: {
     marginBottom: 12
+  },
+  espaco: {
+    height: 16
   },
   secaoTitulo: {
     fontSize: 20,
