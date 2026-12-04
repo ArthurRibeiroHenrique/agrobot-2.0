@@ -54,3 +54,16 @@ mostra a chave trocando `_` por espaço.
    JSON quebrado) faz o teste falhar antes de ir para produção.
 2. Se mudou os modelos, rode o eval das cadeias: `npm run eval -- cases-cadeias.json` (consome a API).
 3. Publique o backend (o push na `master` publica sozinho).
+
+## Ouvir o rascunho
+
+Na tela "Confira", o botão **Ouvir** lê o rascunho com a voz do próprio celular (pt-BR), sem
+internet e sem passar pelo servidor. A frase é montada pelos campos do formulário
+(`mobile/src/lib/fraseDoRascunho.ts`), já com as correções do produtor, e não pelo texto da IA.
+Tocar de novo, sair da tela ou salvar interrompe a leitura.
+
+Em **Perfil > Configurações** fica a opção "Ler o rascunho automaticamente" (desligada por padrão,
+guardada só no celular) e um botão para testar a voz. Se o celular não tiver a voz em português do
+Brasil, o app avisa como instalar e continua funcionando.
+
+Testes das funções puras do app: `npm test` na pasta `mobile`.

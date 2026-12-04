@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -9,14 +9,18 @@ import {
 } from '../../components/activity/CamposDoRegistro';
 import { RespostaAssistente } from '../../components/assistant/RespostaAssistente';
 import { BotaoGrande } from '../../components/ui/BotaoGrande';
+import { BotaoOuvir } from '../../components/ui/BotaoOuvir';
 import { Erro, Paragrafo, Tela, Titulo } from '../../components/ui/Tela';
 import { useFields } from '../../hooks/useFarm';
+import { useLeituraEmVozAlta } from '../../hooks/useLeituraEmVozAlta';
 import { useAskVoiceJob, useConfirmVoiceJob, useVoiceJob } from '../../hooks/useVoiceJob';
 import { cores } from '../../lib/constants';
-import { lerData, lerDiasDeCarencia, lerNumero } from '../../lib/format';
+import { hojeNoCelular, lerData, lerDiasDeCarencia, lerNumero } from '../../lib/format';
+import { CamposDaFrase, fraseDoRascunho } from '../../lib/fraseDoRascunho';
 import { lerDetalhes } from '../../lib/cadeias';
 import { mensagemDeErro } from '../../services/api';
 import { useOfflineStore } from '../../store/offlineStore';
+import { usePreferenciasStore } from '../../store/preferenciasStore';
 import type { ActivityDraft, VoiceJob } from '../../types';
 
 const MENSAGEM_DE_STATUS: Record<string, string> = {
@@ -38,6 +42,20 @@ function rascunhosDoJob(job: VoiceJob | undefined): Partial<ActivityDraft>[] {
   return job?.draft ? [job.draft] : [];
 }
 
+// A frase lida em voz alta sai do que está no formulário agora, já com as correções do produtor.
+function camposDaFrase(form: Formulario): CamposDaFrase {
+  return {
+    tipo: form.tipo,
+    produto: form.produto,
+    quantidade: lerNumero(form.quantidade),
+    unidade: form.unidade,
+    talhao: form.talhaoNome,
+    data: lerData(form.data),
+    custo: lerNumero(form.custo),
+    carenciaDias: form.tipo === 'aplicacao' ? (lerDiasDeCarencia(form.carencia) ?? null) : null
+  };
+}
+
 export default function ConfirmDraftScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -51,6 +69,9 @@ export default function ConfirmDraftScreen() {
   const [erro, setErro] = useState<string | null>(null);
   // O produtor escolheu anotar no diário (fala incerta ou pergunta que era registro).
   const [querAnotar, setQuerAnotar] = useState(false);
+  const leitura = useLeituraEmVozAlta();
+  const lerAutomatico = usePreferenciasStore((state) => state.lerRascunhoAutomatico);
+  const jaLeuSozinho = useRef(false);
 
   const status = job.data?.status;
   const intent = job.data?.intent;
@@ -64,6 +85,7 @@ export default function ConfirmDraftScreen() {
 
   // Desistiu desta gravação para gravar outra: ela não fica esperando conferência.
   function gravarDeNovo() {
+    leitura.parar();
     if (id) useOfflineStore.getState().removerPorJob(id);
     router.replace('/activity/new-voice');
   }
@@ -76,6 +98,24 @@ export default function ConfirmDraftScreen() {
       setForms(rascunhos.map(paraFormulario));
     }
   }, [status, job.data, forms]);
+
+  // Rascunho de registro na tela (não a resposta de uma pergunta nem a escolha "anotar ou perguntar").
+  const mostraFormulario =
+    forms !== null &&
+    !(status === 'answered' && resposta && !querAnotar) &&
+    !(intent === 'incerto' && status === 'needs_confirmation' && !querAnotar);
+
+  function lerRascunho() {
+    if (forms) leitura.alternar(fraseDoRascunho(forms.map(camposDaFrase), hojeNoCelular()));
+  }
+
+  // Leitura automática (Configurações), uma vez, quando o rascunho aparece.
+  useEffect(() => {
+    if (!lerAutomatico || !mostraFormulario || !forms || jaLeuSozinho.current) return;
+
+    jaLeuSozinho.current = true;
+    void leitura.ler(fraseDoRascunho(forms.map(camposDaFrase), hojeNoCelular()));
+  }, [lerAutomatico, mostraFormulario, forms, leitura]);
 
   function alterar(chave: number, campos: Partial<Formulario>) {
     setForms((atuais) =>
@@ -90,6 +130,8 @@ export default function ConfirmDraftScreen() {
 
   async function salvar() {
     if (!forms || forms.length === 0) return;
+
+    leitura.parar();
 
     const datas = forms.map((form) => lerData(form.data));
     const semData = datas.findIndex((data) => !data);
@@ -259,6 +301,9 @@ export default function ConfirmDraftScreen() {
   return (
     <Tela>
       <Titulo>{varios ? `Entendi ${forms.length} registros. Estão certos?` : 'Está certo?'}</Titulo>
+
+      <BotaoOuvir lendo={leitura.lendo} onPress={lerRascunho} />
+      {leitura.aviso ? <Paragrafo>{leitura.aviso}</Paragrafo> : null}
 
       {semFala ? (
         <Paragrafo>Não ouvi nenhuma fala na gravação. Preencha abaixo ou grave de novo.</Paragrafo>

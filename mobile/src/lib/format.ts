@@ -111,3 +111,11 @@ export function formatarDinheiroRedondo(valor: number): string {
 export function plural(quantidade: number, singular: string, plural: string): string {
   return `${quantidade} ${quantidade === 1 ? singular : plural}`;
 }
+
+// Data de hoje no fuso do celular, como AAAA-MM-DD.
+export function hojeNoCelular(agora = new Date()): string {
+  const mes = String(agora.getMonth() + 1).padStart(2, '0');
+  const dia = String(agora.getDate()).padStart(2, '0');
+
+  return `${agora.getFullYear()}-${mes}-${dia}`;
+}
